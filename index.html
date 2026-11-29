@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Costos y Presupuestos</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #1e3a8a;
+        }
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        button {
+            background-color: #dc2626;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #b91c1c;
+        }
+        button.btn-add {
+            background-color: #2563eb;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        button.btn-add:hover {
+            background-color: #1d4ed8;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 8px 10px;
+            text-align: right;
+        }
+        th {
+            background-color: #eff6ff;
+            color: #1e40af;
+            text-align: center;
+        }
+        td:first-child, th:first-child {
+            text-align: left;
+            font-weight: bold;
+        }
+        input[type="number"], input[type="text"] {
+            padding: 4px;
+            border: 1px solid #9ca3af;
+            border-radius: 4px;
+        }
+        input[type="number"] {
+            width: 80px;
+            text-align: right;
+        }
+        .total-row {
+            background-color: #f3f4f6;
+            font-weight: bold;
+        }
+        .auto-calc {
+            background-color: #ecfdf5;
+            font-weight: bold;
+            color: #065f46;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-bar">
+        <div>
+            <h1>📊 Sistema de Costos y Presupuestos</h1>
+            <p>Ingresa los datos base y las fichas de materiales para calcular los reportes automáticamente</p>
+        </div>
+        <div>
+            <button onclick="limpiarTodo()">Limpiar / Dejar en blanco</button>
+        </div>
+    </div>
+
+    <h2>1. Cálculo Previo: Ficha Técnica de Materia Prima</h2>
+    <p><small>Registra los materiales que usa cada producto (Cantidad por unidad × Precio del material) para obtener el <b>Costo Unitario de Materia Prima</b>.</small></p>
+    <table>
+        <thead>
+            <tr>
+                <th>Material / Insumo</th>
+                <th>Precio Unitario ($)</th>
+                <th id="th-mp-p0">Cant. Producto 1</th>
+                <th id="th-mp-p1">Cant. Producto 2</th>
+                <th id="th-mp-p2">Cant. Producto 3</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-ficha-mp"></tbody>
+        <tfoot>
+            <tr class="auto-calc">
+                <td colspan="2">COSTO UNITARIO DE MATERIA PRIMA CALCULADO ($)</td>
+                <td id="costo-mp-unit-0">$0</td>
+                <td id="costo-mp-unit-1">$0</td>
+                <td id="costo-mp-unit-2">$0</td>
+            </tr>
+        </tfoot>
+    </table>
+    <button class="btn-add" onclick="agregarFilaMaterial()">+ Agregar otro material</button>
+
+    <hr>
+    <h2>2. Datos Generales y Ventas Presupuestadas</h2>
+    
+    <div class="grid-2">
+        <div>
+            <h3>Precios e Inventarios de Producto Terminado</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Precio Venta</th>
+                        <th>Costo MP Unit. (Auto)</th>
+                        <th>Inv. Inicial</th>
+                        <th>Inv. Final Mín.</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-parametros"></tbody>
+            </table>
+        </div>
+        <div>
+            <h3>Elementos del Costo y Gastos (Por Bimestre)</h3>
+            <table>
+                <tr>
+                    <td>Mano de Obra Directa (MOD)</td>
+                    <td><input type="number" id="mod" placeholder="0" onchange="calcularTodo()"></td>
+                </tr>
+                <tr>
+                    <td>Costos Indirectos de Fabricación (CIF / MOI)</td>
+                    <td><input type="number" id="moi" placeholder="0" onchange="calcularTodo()"></td>
+                </tr>
+                <tr>
+                    <td>Gastos Administrativos</td>
+                    <td><input type="number" id="gastosAdmin" placeholder="0" onchange="calcularTodo()"></td>
+                </tr>
+                <tr>
+                    <td>Costos / Gastos Fijos Operacionales</td>
+                    <td><input type="number" id="costosFijos" placeholder="0" onchange="calcularTodo()"></td>
+                </tr>
+                <tr>
+                    <td>Impuesto de Renta (%)</td>
+                    <td><input type="number" id="impuestoRenta" placeholder="0" onchange="calcularTodo()"></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <h3>Ventas Presupuestadas (Unidades por Bimestre)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Bim 1</th>
+                <th>Bim 2</th>
+                <th>Bim 3</th>
+                <th>Bim 4</th>
+                <th>Bim 5</th>
+                <th>Bim 6</th>
+                <th>Total</th>
+                <th>% Part.</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-ventas"></tbody>
+    </table>
+
+    <hr>
+    <h2>3. Reportes Financieros y de Costos</h2>
+
+    <h3>Presupuesto de Producción (Unidades)</h3>
+    <p><small>Fórmula: <b>Inventario Final + Ventas - Inventario Inicial = Producción Requerida</b></small></p>
+    <table id="res-produccion"></table>
+
+    <h3>Presupuesto de Ingresos por Ventas ($)</h3>
+    <table id="res-ingresos"></table>
+
+    <h3>Estado de Costo de Producción y Ventas ($)</h3>
+    <table id="res-costo-produccion"></table>
+
+    <h3>Estado de Resultados Proyectado ($)</h3>
+    <table id="res-estado-resultados"></table>
+
+    <h3>Análisis de Punto de Equilibrio</h3>
+    <table id="res-punto-equilibrio"></table>
+</div>
+
+<script>
+    function crearEstructuraVacia() {
+        return {
+            materiales: [
+                { nombre: "", precio: 0, cant: [0, 0, 0] },
+                { nombre: "", precio: 0, cant: [0, 0, 0] },
+                { nombre: "", precio: 0, cant: [0, 0, 0] },
+                { nombre: "", precio: 0, cant: [0, 0, 0] }
+            ],
+            productos: [
+                { nombre: "", precio: 0, costoMP: 0, invIni: 0, invFin: 0, ventas: [0, 0, 0, 0, 0, 0] },
+                { nombre: "", precio: 0, costoMP: 0, invIni: 0, invFin: 0, ventas: [0, 0, 0, 0, 0, 0] },
+                { nombre: "", precio: 0, costoMP: 0, invIni: 0, invFin: 0, ventas: [0, 0, 0, 0, 0, 0] }
+            ]
+        };
+    }
+
+    let datos = crearEstructuraVacia();
+
+    const formatoMoneda = (num) => "$" + Math.round(num).toLocaleString('es-MX');
+    const formatoNumero = (num) => Math.round(num).toLocaleString('es-MX');
+
+    function agregarFilaMaterial() {
+        datos.materiales.push({ nombre: "", precio: 0, cant: [0, 0, 0] });
+        renderizarFichaMP();
+        calcularTodo();
+    }
+
+    function renderizarFichaMP() {
+        const tbodyMP = document.getElementById('tabla-ficha-mp');
+        tbodyMP.innerHTML = '';
+
+        datos.materiales.forEach((mat, mIdx) => {
+            const valPrecio = mat.precio === 0 ? '' : mat.precio;
+            const c0 = mat.cant[0] === 0 ? '' : mat.cant[0];
+            const c1 = mat.cant[1] === 0 ? '' : mat.cant[1];
+            const c2 = mat.cant[2] === 0 ? '' : mat.cant[2];
+
+            tbodyMP.innerHTML += `
+                <tr>
+                    <td><input type="text" value="${mat.nombre}" placeholder="Nombre material..." onchange="datos.materiales[${mIdx}].nombre=this.value" style="width:140px"></td>
+                    <td><input type="number" step="any" value="${valPrecio}" placeholder="0" onchange="datos.materiales[${mIdx}].precio=Number(this.value)||0; calcularTodo()"></td>
+                    <td><input type="number" step="any" value="${c0}" placeholder="0" onchange="datos.materiales[${mIdx}].cant[0]=Number(this.value)||0; calcularTodo()"></td>
+                    <td><input type="number" step="any" value="${c1}" placeholder="0" onchange="datos.materiales[${mIdx}].cant[1]=Number(this.value)||0; calcularTodo()"></td>
+                    <td><input type="number" step="any" value="${c2}" placeholder="0" onchange="datos.materiales[${mIdx}].cant[2]=Number(this.value)||0; calcularTodo()"></td>
+                </tr>
+            `;
+        });
+    }
+
+    function renderizarInputs() {
+        renderizarFichaMP();
+        const tbodyParam = document.getElementById('tabla-parametros');
+        const tbodyVentas = document.getElementById('tabla-ventas');
+        tbodyParam.innerHTML = '';
+        tbodyVentas.innerHTML = '';
+
+        datos.productos.forEach((prod, idx) => {
+            const valPrecio = prod.precio === 0 ? '' : prod.precio;
+            const valInvIni = prod.invIni === 0 ? '' : prod.invIni;
+            const valInvFin = prod.invFin === 0 ? '' : prod.invFin;
+
+            tbodyParam.innerHTML += `
+                <tr>
+                    <td><input type="text" value="${prod.nombre}" placeholder="Producto ${idx + 1}" onchange="datos.productos[${idx}].nombre=this.value; actualizarNombres(); calcularTodo()" style="width:120px"></td>
+                    <td><input type="number" value="${valPrecio}" placeholder="0" onchange="datos.productos[${idx}].precio=Number(this.value)||0; calcularTodo()"></td>
+                    <td id="auto-mp-prod-${idx}" class="auto-calc">$0</td>
+                    <td><input type="number" value="${valInvIni}" placeholder="0" onchange="datos.productos[${idx}].invIni=Number(this.value)||0; calcularTodo()"></td>
+                    <td><input type="number" value="${valInvFin}" placeholder="0" onchange="datos.productos[${idx}].invFin=Number(this.value)||0; calcularTodo()"></td>
+                </tr>
+            `;
+
+            let filasBim = '';
+            prod.ventas.forEach((v, bIdx) => {
+                const valVenta = v === 0 ? '' : v;
+                filasBim += `<td><input type="number" value="${valVenta}" placeholder="0" onchange="datos.productos[${idx}].ventas[${bIdx}]=Number(this.value)||0; calcularTodo()"></td>`;
+            });
+
+            const nombreMostrar = prod.nombre.trim() !== '' ? prod.nombre : `Producto ${idx + 1}`;
+
+            tbodyVentas.innerHTML += `
+                <tr>
+                    <td id="label-venta-${idx}">${nombreMostrar}</td>
+                    ${filasBim}
+                    <td id="total-v-${idx}" class="total-row">0</td>
+                    <td id="part-v-${idx}" class="total-row">0%</td>
+                </tr>
+            `;
+        });
+        actualizarNombres();
+    }
+
+    function actualizarNombres() {
+        datos.productos.forEach((p, idx) => {
+            const nombreMostrar = p.nombre.trim() !== '' ? p.nombre : `Producto ${idx + 1}`;
+            document.getElementById(`th-mp-p${idx}`).innerText = `Cant. ${nombreMostrar}`;
+            const lblVenta = document.getElementById(`label-venta-${idx}`);
+            if (lblVenta) lblVenta.innerText = nombreMostrar;
+        });
+    }
+
+    function calcularTodo() {
+        // 0. Calcular Costo MP Unitario desde la Ficha Técnica
+        datos.productos.forEach((p, pIdx) => {
+            let sumaMP = 0;
+            datos.materiales.forEach(mat => {
+                sumaMP += (mat.precio * (mat.cant[pIdx] || 0));
+            });
+            p.costoMP = sumaMP;
+            document.getElementById(`costo-mp-unit-${pIdx}`).innerText = formatoMoneda(sumaMP);
+            const celdaAuto = document.getElementById(`auto-mp-prod-${pIdx}`);
+            if (celdaAuto) celdaAuto.innerText = formatoMoneda(sumaMP);
+        });
+
+        let granTotalUnidades = 0;
+        datos.productos.forEach(p => {
+            p.totalUnidades = p.ventas.reduce((a, b) => a + b, 0);
+            granTotalUnidades += p.totalUnidades;
+        });
+
+        datos.productos.forEach((p, idx) => {
+            p.participacion = granTotalUnidades > 0 ? (p.totalUnidades / granTotalUnidades) : 0;
+            document.getElementById(`total-v-${idx}`).innerText = formatoNumero(p.totalUnidades);
+            document.getElementById(`part-v-${idx}`).innerText = (p.participacion * 100).toFixed(2) + "%";
+        });
+
+        // 1. Producción y Costo MP Consumida
+        let htmlProd = `<thead><tr><th>Producto</th><th>Bim 1</th><th>Bim 2</th><th>Bim 3</th><th>Bim 4</th><th>Bim 5</th><th>Bim 6</th><th>Total</th></tr></thead><tbody>`;
+        let totProdBim = [0,0,0,0,0,0];
+        let totCostoMPConsumidaBim = [0,0,0,0,0,0];
+        let totCostoMPVendidaBim = [0,0,0,0,0,0];
+
+        datos.productos.forEach((p, idx) => {
+            const nombreMostrar = p.nombre.trim() !== '' ? p.nombre : `Producto ${idx + 1}`;
+            let filaProdTotal = 0;
+            let colsProd = [];
+
+            p.ventas.forEach((v, i) => {
+                let sIni = (i === 0) ? p.invIni : p.invFin;
+                let sFin = p.invFin;
+                let prod = Math.max(0, sFin + v - sIni);
+                let costoMPProd = prod * p.costoMP;
+                let costoMPVenta = v * p.costoMP;
+
+                totProdBim[i] += prod;
+                totCostoMPConsumidaBim[i] += costoMPProd;
+                totCostoMPVendidaBim[i] += costoMPVenta;
+                filaProdTotal += prod;
+
+                colsProd.push(`<td>${formatoNumero(prod)}</td>`);
+            });
+
+            htmlProd += `<tr><td>${nombreMostrar}</td>${colsProd.join('')}<td class="total-row">${formatoNumero(filaProdTotal)}</td></tr>`;
+        });
+
+        htmlProd += `<tr class="total-row"><td>TOTAL UNIDADES A PRODUCIR</td>${totProdBim.map(t=>`<td>${formatoNumero(t)}</td>`).join('')}<td>${formatoNumero(totProdBim.reduce((a,b)=>a+b,0))}</td></tr></tbody>`;
+        document.getElementById('res-produccion').innerHTML = htmlProd;
+
+        // 2. Ingresos
+        let htmlIngresos = `<thead><tr><th>Producto</th><th>Bim 1</th><th>Bim 2</th><th>Bim 3</th><th>Bim 4</th><th>Bim 5</th><th>Bim 6</th><th>Total</th></tr></thead><tbody>`;
+        let totIngresosBim = [0,0,0,0,0,0];
+        datos.productos.forEach((p, idx) => {
+            const nombreMostrar = p.nombre.trim() !== '' ? p.nombre : `Producto ${idx + 1}`;
+            let filaTotal = 0;
+            let cols = p.ventas.map((v, i) => {
+                let ing = v * p.precio;
+                totIngresosBim[i] += ing;
+                filaTotal += ing;
+                return `<td>${formatoMoneda(ing)}</td>`;
+            }).join('');
+            htmlIngresos += `<tr><td>${nombreMostrar}</td>${cols}<td class="total-row">${formatoMoneda(filaTotal)}</td></tr>`;
+        });
+        let granTotalIngresos = totIngresosBim.reduce((a,b)=>a+b, 0);
+        htmlIngresos += `<tr class="total-row"><td>TOTAL INGRESOS</td>${totIngresosBim.map(t=>`<td>${formatoMoneda(t)}</td>`).join('')}<td>${formatoMoneda(granTotalIngresos)}</td></tr></tbody>`;
+        document.getElementById('res-ingresos').innerHTML = htmlIngresos;
+
+        // 3. Estado de Costo de Producción y Ventas (Tema 4.1)
+        const mod = Number(document.getElementById('mod').value) || 0;
+        const moi = Number(document.getElementById('moi').value) || 0;
+        const admin = Number(document.getElementById('gastosAdmin').value) || 0;
+        const fijos = Number(document.getElementById('costosFijos').value) || 0;
+        const tasaRenta = (Number(document.getElementById('impuestoRenta').value) || 0) / 100;
+
+        const crearFila = (titulo, valores, esTotal = false) => {
+            let suma = valores.reduce((a,b)=>a+b, 0);
+            return `<tr class="${esTotal ? 'total-row' : ''}"><td>${titulo}</td>${valores.map(v=>`<td>${formatoMoneda(v)}</td>`).join('')}<td>${formatoMoneda(suma)}</td></tr>`;
+        };
+
+        let arrMOD = Array(6).fill(mod);
+        let arrMOI = Array(6).fill(moi);
+        let costoProdTerminada = totCostoMPConsumidaBim.map((mp, i) => mp + mod + moi);
+        
+        // Variación de inventario de producto terminado en dinero (Inv Inicial - Inv Final)
+        let varInvPT = [0,0,0,0,0,0];
+        for (let i = 0; i < 6; i++) {
+            let valIni = 0, valFin = 0;
+            datos.productos.forEach(p => {
+                let uIni = (i === 0) ? p.invIni : p.invFin;
+                let uFin = p.invFin;
+                valIni += uIni * p.costoMP;
+                valFin += uFin * p.costoMP;
+            });
+            varInvPT[i] = valIni - valFin;
+        }
+        let costoDeVentas = costoProdTerminada.map((cpt, i) => cpt + varInvPT[i]);
+
+        let htmlECPV = `<thead><tr><th>Concepto</th><th>Bim 1</th><th>Bim 2</th><th>Bim 3</th><th>Bim 4</th><th>Bim 5</th><th>Bim 6</th><th>Total Anual</th></tr></thead><tbody>`;
+        htmlECPV += crearFila("Materia Prima Directa Consumida", totCostoMPConsumidaBim);
+        htmlECPV += crearFila("(+) Mano de Obra Directa (MOD)", arrMOD);
+        htmlECPV += crearFila("(+) Costos Indirectos de Fabricación (CIF)", arrMOI);
+        htmlECPV += crearFila("(=) COSTO DE PRODUCCIÓN TERMINADA", costoProdTerminada, true);
+        htmlECPV += crearFila("(+/-) Variación Inventario Producto Terminado", varInvPT);
+        htmlECPV += crearFila("(=) COSTO DE PRODUCCIÓN Y VENTAS", costoDeVentas, true);
+        htmlECPV += `</tbody>`;
+        document.getElementById('res-costo-produccion').innerHTML = htmlECPV;
+
+        // 4. Estado de Resultados
+        let arrAdmin = Array(6).fill(admin);
+        let arrFijos = Array(6).fill(fijos);
+
+        let utilBruta = totIngresosBim.map((ing, i) => ing - costoDeVentas[i]);
+        let utilAntesImp = utilBruta.map(ub => ub - admin - fijos);
+        let impuestos = utilAntesImp.map(uai => uai > 0 ? uai * tasaRenta : 0);
+        let utilDespImp = utilAntesImp.map((uai, i) => uai - impuestos[i]);
+        let reservaLegal = utilDespImp.map(udi => udi > 0 ? udi * 0.10 : 0);
+        let utilNeta = utilDespImp.map((udi, i) => udi - reservaLegal[i]);
+
+        let htmlER = `<thead><tr><th>Concepto</th><th>Bim 1</th><th>Bim 2</th><th>Bim 3</th><th>Bim 4</th><th>Bim 5</th><th>Bim 6</th><th>Total Anual</th></tr></thead><tbody>`;
+        htmlER += crearFila("Ingresos por Ventas", totIngresosBim, true);
+        htmlER += crearFila("(-) Costo de Producción y Ventas", costoDeVentas);
+        htmlER += crearFila("(=) UTILIDAD BRUTA", utilBruta, true);
+        htmlER += crearFila("(-) Gastos Administrativos", arrAdmin);
+        htmlER += crearFila("(-) Costos / Gastos Fijos Operacionales", arrFijos);
+        htmlER += crearFila("(=) Utilidad Antes de Impuestos", utilAntesImp, true);
+        htmlER += crearFila(`(-) Impuesto de Renta (${(tasaRenta*100).toFixed(0)}%)`, impuestos);
+        htmlER += crearFila("(-) Reserva Legal (10%)", reservaLegal);
+        htmlER += crearFila("(=) UTILIDAD NETA", utilNeta, true);
+        htmlER += `</tbody>`;
+        document.getElementById('res-estado-resultados').innerHTML = htmlER;
+
+        // 5. Punto de Equilibrio
+        const costosFijosTotalesBimestre = mod + moi + admin + fijos;
+        let mcPonderadoTotal = 0;
+
+        datos.productos.forEach(p => {
+            p.mcUnit = p.precio - p.costoMP;
+            p.mcPond = p.mcUnit * p.participacion;
+            mcPonderadoTotal += p.mcPond;
+        });
+
+        const unidadesEquilibrioTotales = mcPonderadoTotal > 0 ? (costosFijosTotalesBimestre / mcPonderadoTotal) : 0;
+
+        let htmlPE = `<thead><tr><th>Producto</th><th>Precio Venta</th><th>Costo MP Unit.</th><th>Margen Contrib.</th><th>% Part.</th><th>MC Ponderado</th><th>Unidades Equilibrio</th><th>Ingresos Equilibrio</th></tr></thead><tbody>`;
+        let totIngEq = 0;
+        datos.productos.forEach((p, idx) => {
+            const nombreMostrar = p.nombre.trim() !== '' ? p.nombre : `Producto ${idx + 1}`;
+            let unidEq = unidadesEquilibrioTotales * p.participacion;
+            let ingEq = unidEq * p.precio;
+            totIngEq += ingEq;
+            htmlPE += `
+                <tr>
+                    <td>${nombreMostrar}</td>
+                    <td>${formatoMoneda(p.precio)}</td>
+                    <td>${formatoMoneda(p.costoMP)}</td>
+                    <td>${formatoMoneda(p.mcUnit)}</td>
+                    <td>${(p.participacion*100).toFixed(2)}%</td>
+                    <td>${formatoMoneda(p.mcPond)}</td>
+                    <td class="total-row">${formatoNumero(unidEq)}</td>
+                    <td class="total-row">${formatoMoneda(ingEq)}</td>
+                </tr>
+            `;
+        });
+        htmlPE += `<tr class="total-row"><td colspan="5">TOTAL PUNTO DE EQUILIBRIO (POR BIMESTRE)</td><td>${formatoMoneda(mcPonderadoTotal)}</td><td>${formatoNumero(unidadesEquilibrioTotales)}</td><td>${formatoMoneda(totIngEq)}</td></tr></tbody>`;
+        document.getElementById('res-punto-equilibrio').innerHTML = htmlPE;
+    }
+
+    function limpiarTodo() {
+        datos = crearEstructuraVacia();
+        document.getElementById('costosFijos').value = '';
+        document.getElementById('mod').value = '';
+        document.getElementById('moi').value = '';
+        document.getElementById('gastosAdmin').value = '';
+        document.getElementById('impuestoRenta').value = '';
+        renderizarInputs();
+        calcularTodo();
+    }
+
+    renderizarInputs();
+    calcularTodo();
+</script>
+
+</body>
+</html>
