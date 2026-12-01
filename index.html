@@ -1,453 +1,902 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Costos de Producción y Hoja de Costos</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Costos de Producción y Resultados</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { max-width: 1120px; margin: 20px auto; padding: 0 15px; background: #f8fafc; color: #1e293b; }
-    h1, h2, h3 { color: #0f172a; margin-top: 0; }
-    .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 20px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #475569; }
-    input { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.9rem; }
-    input:focus { outline: none; border-color: #2563eb; }
-    .prod-box { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; padding: 14px; margin-bottom: 12px; }
-    .prod-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-    button { padding: 9px 15px; border: none; border-radius: 5px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-primary:hover { background: #1d4ed8; }
-    .btn-secondary { background: #e2e8f0; color: #1e293b; }
-    .btn-secondary:hover { background: #cbd5e1; }
-    .btn-add { background: #dcfce7; color: #166534; }
-    .btn-add:hover { background: #bbf7d0; }
-    .btn-del { background: #fee2e2; color: #991b1b; padding: 6px 10px; font-size: 0.82rem; }
-    .btn-del:hover { background: #fecaca; }
-    details { margin-top: 14px; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 14px; background: #fafafa; }
-    summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; color: #334155; }
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --border: #dce3ee;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #1d63ed;
+      --primary-hover: #154ec0;
+      --green-bg: #dcfce7;
+      --green-text: #15803d;
+      --red-bg: #fee2e2;
+      --red-text: #b91c1c;
+      --table-header: #e2e8f0;
+      --table-accent: #eef2ff;
+    }
 
-    /* Estilos de tablas tipo documento contable */
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 7px 9px; border: 1px solid #94a3b8; text-align: left; vertical-align: top; }
-    th { background: #e2e8f0; font-weight: 700; color: #0f172a; }
-    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .center { text-align: center; }
-    .total-row { background: #eff6ff; font-weight: 700; }
-    .sub-header { background: #f1f5f9; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
-    .estado-layout { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
-    .table-wrap { overflow-x: auto; }
-    @media (max-width: 780px) { .estado-layout { grid-template-columns: 1fr; } }
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      margin: 0 0 20px 0;
+      color: #0f172a;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      margin: 0;
+      color: #0f172a;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      margin-top: 8px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    .article-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: #fafcff;
+      margin-bottom: 14px;
+    }
+
+    .article-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .article-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-green {
+      background: var(--green-bg);
+      color: var(--green-text);
+      padding: 8px 14px;
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      color: var(--red-text);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .report-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .report-title-row h2 {
+      font-size: 1.4rem;
+    }
+
+    .company-meta {
+      font-weight: 600;
+      color: #334155;
+      font-size: 0.95rem;
+    }
+
+    .two-col-report {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 850px) {
+      .two-col-report {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 9px 12px;
+    }
+
+    th {
+      background: var(--table-header);
+      text-align: left;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row-bold {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .row-highlight {
+      background: var(--table-accent);
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .kpi-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #f8fafc;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 4px;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
+  <div class="container">
+    <h1>Calculadora de Costos de Producción</h1>
 
-  <h1>Calculadora de Costos de Producción</h1>
-
-  <!-- SECCIÓN 1: DATOS GENERALES -->
-  <div class="card">
-    <h2>1. Datos de la Orden y Costos Indirectos</h2>
-    <div class="grid">
-      <div><label>Empresa</label><input type="text" id="empresa" placeholder="Ej. AmInnovation, S.A. de C.V."></div>
-      <div><label>NIT / RFC</label><input type="text" id="nit" placeholder="Ej. 894321"></div>
-      <div><label>Orden de Producción No.</label><input type="text" id="orden" placeholder="Ej. OP-2026-042"></div>
-      <div><label>Fecha de Inicio</label><input type="text" id="f_inicio" placeholder="DD/MM/AAAA"></div>
-      <div><label>Fecha Terminado</label><input type="text" id="f_fin" placeholder="DD/MM/AAAA"></div>
-      <div><label>Unidades Dañadas / Perdidas</label><input type="number" id="danadas" step="any" value="0"></div>
-    </div>
-    <div class="grid" style="margin-top: 12px;">
-      <div><label>Detalle Costos Indirectos (CIF)</label><input type="text" id="det_cif" placeholder="Ej. Supervisión de línea de producción"></div>
-      <div><label>Monto Total CIF ($)</label><input type="number" id="cif_total" step="any" placeholder="0.00"></div>
-    </div>
-
-    <details>
-      <summary>Inventarios iniciales y finales (opcional, por defecto en $0.00)</summary>
-      <div class="grid" style="margin-top: 12px;">
-        <div><label>Inv. Inicial Materia Prima ($)</label><input type="number" id="inv_mp_ini" step="any" value="0"></div>
-        <div><label>Inv. Final Materia Prima ($)</label><input type="number" id="inv_mp_fin" step="any" value="0"></div>
-        <div><label>Inv. Inicial Prod. Proceso ($)</label><input type="number" id="inv_pp_ini" step="any" value="0"></div>
-        <div><label>Inv. Final Prod. Proceso ($)</label><input type="number" id="inv_pp_fin" step="any" value="0"></div>
-        <div><label>Inv. Inicial Prod. Terminado ($)</label><input type="number" id="inv_pt_ini" step="any" value="0"></div>
-        <div><label>Inv. Final Prod. Terminado ($)</label><input type="number" id="inv_pt_fin" step="any" value="0"></div>
-      </div>
-    </details>
-  </div>
-
-  <!-- SECCIÓN 2: PRODUCTOS -->
-  <div class="card">
-    <div class="prod-header">
-      <h2 style="margin: 0;">2. Artículos / Productos a Fabricar</h2>
-      <button type="button" class="btn-add" onclick="agregarProducto()">+ Agregar artículo</button>
-    </div>
-
-    <div id="lista-productos"></div>
-
-    <div class="actions">
-      <button type="button" class="btn-primary" onclick="calcular()">Generar Estado y Hoja de Costos</button>
-      <button type="button" class="btn-secondary" onclick="cargarEjemplo()">Cargar Ejemplo del PDF (Sun-Alp)</button>
-      <button type="button" class="btn-del" onclick="resetTodo()">Limpiar todo</button>
-    </div>
-  </div>
-
-  <!-- RESULTADOS FORMATO PDF -->
-  <div id="resultados" style="display: none;">
-
-    <!-- PÁGINA 2 DEL PDF: ESTADO DE COSTO DE VENTAS -->
+    <!-- SECCIÓN 1: DATOS DE LA ORDEN -->
     <div class="card">
-      <h2>Estado de Costo de Ventas</h2>
-      <div class="estado-layout">
-        <div>
-          <table>
-            <thead>
-              <tr><th colspan="2">Cálculos Auxiliares</th></tr>
-            </thead>
-            <tbody id="tabla-auxiliar"></tbody>
-          </table>
+      <div class="card-header">
+        <h2>1. Datos de la Orden y Costos Indirectos</h2>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="empresa">Empresa</label>
+          <input type="text" id="empresa" placeholder="Ej. AmInnovation, S.A. de C.V." />
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Concepto</th><th class="num">Monto</th></tr>
-            </thead>
-            <tbody id="tabla-estado"></tbody>
-          </table>
+        <div class="field">
+          <label for="nit">NIT / RFC</label>
+          <input type="text" id="nit" placeholder="Ej. 894321" />
+        </div>
+        <div class="field">
+          <label for="orden">Orden de Producción No.</label>
+          <input type="text" id="orden" placeholder="Ej. OP-2026-042" />
+        </div>
+        <div class="field">
+          <label for="fechaInicio">Fecha de Inicio</label>
+          <input type="text" id="fechaInicio" placeholder="dd/mm/aaaa" />
+        </div>
+        <div class="field">
+          <label for="fechaFin">Fecha Terminado</label>
+          <input type="text" id="fechaFin" placeholder="dd/mm/aaaa" />
         </div>
       </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="detalleCif">Detalle Costos Indirectos (CIF)</label>
+          <input type="text" id="detalleCif" placeholder="Ej. Supervisión de línea de producción" />
+        </div>
+        <div class="grid" style="margin-bottom:0;">
+          <div class="field">
+            <label for="montoCif">Monto Total CIF ($)</label>
+            <input type="number" step="0.01" id="montoCif" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="gastosOp">Gastos Operativos Fijos ($)</label>
+            <input type="number" step="0.01" id="gastosOp" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="danadas">Unidades Dañadas / Perdidas</label>
+            <input type="number" id="danadas" placeholder="0" />
+          </div>
+        </div>
+      </div>
+
+      <details>
+        <summary>Inventarios iniciales y finales (opcional, por defecto en $0.00)</summary>
+        <div class="grid" style="margin-top: 12px;">
+          <div class="field">
+            <label for="invMpIni">Inv. Materia Prima Inicial ($)</label>
+            <input type="number" step="0.01" id="invMpIni" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="invMpFin">Inv. Materia Prima Final ($)</label>
+            <input type="number" step="0.01" id="invMpFin" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="invPpIni">Inv. Prod. en Proceso Inicial ($)</label>
+            <input type="number" step="0.01" id="invPpIni" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="invPpFin">Inv. Prod. en Proceso Final ($)</label>
+            <input type="number" step="0.01" id="invPpFin" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="invPtIni">Inv. Prod. Terminado Inicial ($)</label>
+            <input type="number" step="0.01" id="invPtIni" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="invPtFin">Inv. Prod. Terminado Final ($)</label>
+            <input type="number" step="0.01" id="invPtFin" placeholder="0.00" />
+          </div>
+        </div>
+      </details>
     </div>
 
-    <!-- PÁGINA 3 DEL PDF: HOJA DE COSTOS -->
+    <!-- SECCIÓN 2: ARTÍCULOS -->
     <div class="card">
-      <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px;">
-        <h2 style="margin: 0;">Hoja de Costos</h2>
-        <span id="hoja-empresa-nit" style="font-weight: 700; font-size: 0.95rem;"></span>
+      <div class="card-header">
+        <h2>2. Artículos / Productos a Fabricar</h2>
+        <button type="button" class="btn btn-green" onclick="agregarArticulo()">+ Agregar artículo</button>
       </div>
 
-      <!-- Encabezado de Orden (como en el PDF) -->
-      <div class="table-wrap" style="margin-bottom: 16px;">
-        <table>
-          <tbody id="hoja-encabezado"></tbody>
-        </table>
+      <div id="articulosContainer"></div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" onclick="calcularTodo()">Generar Estados y Punto de Equilibrio</button>
+        <button type="button" class="btn btn-secondary" onclick="cargarEjemplo()">Cargar Ejemplo del PDF (Sun-Alp)</button>
+        <button type="button" class="btn btn-danger" onclick="limpiarTodo()">Limpiar todo</button>
+      </div>
+    </div>
+
+    <!-- RESULTADOS -->
+    <div id="resultados" style="display:none;">
+      <!-- ESTADO DE COSTO DE VENTAS -->
+      <div class="card">
+        <div class="report-title-row">
+          <h2>Estado de Costo de Ventas</h2>
+        </div>
+        <div class="two-col-report">
+          <div id="auxiliaresContainer"></div>
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Concepto</th>
+                  <th class="num">Monto</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCostoVentas"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
-      <!-- Tabla de 4 columnas paralelas (MPD, MOD, SD, CIF) -->
-      <div class="table-wrap" style="margin-bottom: 16px;">
+      <!-- HOJA DE COSTOS -->
+      <div class="card">
+        <div class="report-title-row">
+          <h2>Hoja de Costos</h2>
+          <span class="company-meta" id="metaEmpresa"></span>
+        </div>
+        <div id="hojaCostosContainer"></div>
+      </div>
+
+      <!-- ESTADO DE PÉRDIDAS Y GANANCIAS -->
+      <div class="card">
+        <div class="report-title-row">
+          <h2>Estado de Pérdidas y Ganancias (Estado de Resultados)</h2>
+          <span class="company-meta" id="metaPeriodo"></span>
+        </div>
         <table>
           <thead>
             <tr>
-              <th colspan="2" class="center">Costo de producción materia prima directa</th>
-              <th colspan="2" class="center">Costo de producción mano de obra directa</th>
-              <th colspan="2" class="center">Costo de producción servicios directos</th>
-              <th colspan="2" class="center">Costo de producción indirectos de fabricación</th>
-            </tr>
-            <tr class="sub-header">
-              <th>Detalle</th><th class="num">Monto</th>
-              <th>Detalle</th><th class="num">Monto</th>
-              <th>Detalle</th><th class="num">Monto</th>
-              <th>Detalle</th><th class="num">Monto</th>
+              <th>Concepto</th>
+              <th class="num">Unitario Promedio</th>
+              <th class="num">Total del Lote</th>
+              <th class="num">% sobre Ventas</th>
             </tr>
           </thead>
-          <tbody id="hoja-4cols"></tbody>
+          <tbody id="tablaResultados"></tbody>
         </table>
+        <div class="note" id="notaResultados"></div>
       </div>
 
-      <!-- Tabla inferior de Resumen y Costo Unitario -->
-      <div class="table-wrap">
-        <table>
-          <thead id="hoja-resumen-head"></thead>
-          <tbody id="hoja-resumen-body"></tbody>
+      <!-- PUNTO DE EQUILIBRIO -->
+      <div class="card">
+        <div class="report-title-row">
+          <h2>Análisis de Punto de Equilibrio</h2>
+          <span class="company-meta">Costos Fijos vs. Margen de Contribución</span>
+        </div>
+        <div class="kpi-grid" id="peKpis"></div>
+        <table style="margin-top: 16px;">
+          <thead>
+            <tr>
+              <th>Indicador / Fórmula</th>
+              <th class="num">Valor Calculado</th>
+            </tr>
+          </thead>
+          <tbody id="tablaPuntoEquilibrio"></tbody>
         </table>
       </div>
     </div>
-
   </div>
 
   <script>
-    let contadorProd = 0;
+    let contadorArticulos = 0;
 
-    const fmt = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const num = (v) => parseFloat(v) || 0;
-    const txt = (id) => document.getElementById(id).value.trim() || '-';
-
-    function agregarProducto(data = {}) {
-      contadorProd++;
-      const id = contadorProd;
-      const div = document.createElement('div');
-      div.className = 'prod-box';
-      div.id = `prod-${id}`;
-      div.innerHTML = `
-        <div class="prod-header">
-          <strong>Artículo #${id}</strong>
-          <button type="button" class="btn-del" onclick="eliminarProducto(${id})">Eliminar</button>
-        </div>
-        <div class="grid">
-          <div><label>Código de Producto</label><input type="text" class="p-cod" value="${data.cod || ''}" placeholder="Ej. LST-SOLAR-09"></div>
-          <div><label>Nombre / Modelo</label><input type="text" class="p-nombre" value="${data.nombre || ''}" placeholder="Ej. Dispositivos Sun-Alp"></div>
-          <div><label>Unidades</label><input type="number" class="p-unid" step="any" value="${data.unid ?? ''}" placeholder="0"></div>
-          <div><label>MPD Unitario ($)</label><input type="number" class="p-mpd" step="any" value="${data.mpd ?? ''}" placeholder="0.00"></div>
-          <div><label>MOD Unitaria ($)</label><input type="number" class="p-mod" step="any" value="${data.mod ?? ''}" placeholder="0.00"></div>
-          <div><label>Serv. Directos Unit. ($)</label><input type="number" class="p-sd" step="any" value="${data.sd ?? ''}" placeholder="0.00"></div>
-        </div>
-        <div class="grid" style="margin-top: 8px;">
-          <div><label>Concepto MPD (opcional)</label><input type="text" class="p-det-mpd" value="${data.detMpd || ''}" placeholder="Ej. Kit celdas y chasis"></div>
-          <div><label>Concepto MOD (opcional)</label><input type="text" class="p-det-mod" value="${data.detMod || ''}" placeholder="Ej. Ensamblaje y soldadura"></div>
-          <div><label>Concepto Serv. Directos (opcional)</label><input type="text" class="p-det-sd" value="${data.detSd || ''}" placeholder="Ej. Calibración sensores IoT"></div>
-        </div>
-      `;
-      document.getElementById('lista-productos').appendChild(div);
+    function fmt(num) {
+      return '$' + Number(num || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
     }
 
-    function eliminarProducto(id) {
-      const el = document.getElementById(`prod-${id}`);
+    function fmtNum(num) {
+      return Number(num || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function agregarArticulo(datos = {}) {
+      contadorArticulos++;
+      const id = contadorArticulos;
+      const container = document.getElementById('articulosContainer');
+
+      const div = document.createElement('div');
+      div.className = 'article-box';
+      div.id = `articulo-${id}`;
+      div.innerHTML = `
+        <div class="article-top">
+          <span class="article-title">Artículo #${id}</span>
+          <button type="button" class="btn btn-danger" onclick="eliminarArticulo(${id})">Eliminar</button>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label>Código de Producto</label>
+            <input type="text" class="codigo" value="${datos.codigo || ''}" placeholder="Ej. LST-SOLAR-09" />
+          </div>
+          <div class="field">
+            <label>Nombre / Modelo</label>
+            <input type="text" class="nombre" value="${datos.nombre || ''}" placeholder="Ej. Dispositivos Sun-Alp" />
+          </div>
+          <div class="field">
+            <label>Unidades</label>
+            <input type="number" class="unidades" value="${datos.unidades ?? ''}" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>Precio de Venta Unit. ($)</label>
+            <input type="number" step="0.01" class="precioVenta" value="${datos.precioVenta ?? ''}" placeholder="0.00" />
+          </div>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label>MPD Unitario ($)</label>
+            <input type="number" step="0.01" class="mpd" value="${datos.mpd ?? ''}" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label>MOD Unitaria ($)</label>
+            <input type="number" step="0.01" class="mod" value="${datos.mod ?? ''}" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label>Serv. Directos Unit. ($)</label>
+            <input type="number" step="0.01" class="serv" value="${datos.serv ?? ''}" placeholder="0.00" />
+          </div>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label>Concepto MPD (opcional)</label>
+            <input type="text" class="concMpd" value="${datos.concMpd || ''}" placeholder="Ej. Kit celdas y chasis" />
+          </div>
+          <div class="field">
+            <label>Concepto MOD (opcional)</label>
+            <input type="text" class="concMod" value="${datos.concMod || ''}" placeholder="Ej. Ensamblaje y soldadura" />
+          </div>
+          <div class="field">
+            <label>Concepto Serv. Directos (opcional)</label>
+            <input type="text" class="concServ" value="${datos.concServ || ''}" placeholder="Ej. Calibración sensores IoT" />
+          </div>
+        </div>
+      `;
+      container.appendChild(div);
+    }
+
+    function eliminarArticulo(id) {
+      const el = document.getElementById(`articulo-${id}`);
       if (el) el.remove();
-      if (document.querySelectorAll('.prod-box').length === 0) {
-        agregarProducto();
-      }
     }
 
     function cargarEjemplo() {
       document.getElementById('empresa').value = 'AmInnovation, S.A. de C.V.';
       document.getElementById('nit').value = '894321';
       document.getElementById('orden').value = 'OP-2026-042';
-      document.getElementById('f_inicio').value = '12/10/2026';
-      document.getElementById('f_fin').value = '20/10/2026';
-      document.getElementById('danadas').value = 0;
-      document.getElementById('det_cif').value = 'Supervisión de línea de producción';
-      document.getElementById('cif_total').value = 542890.50;
+      document.getElementById('fechaInicio').value = '12/10/2026';
+      document.getElementById('fechaFin').value = '20/10/2026';
+      document.getElementById('danadas').value = '0';
+      document.getElementById('detalleCif').value = 'Supervisión de línea de producción';
+      document.getElementById('montoCif').value = '542890.50';
+      document.getElementById('gastosOp').value = '0';
 
-      ['inv_mp_ini', 'inv_mp_fin', 'inv_pp_ini', 'inv_pp_fin', 'inv_pt_ini', 'inv_pt_fin'].forEach(id => {
-        document.getElementById(id).value = 0;
-      });
+      document.getElementById('invMpIni').value = '0';
+      document.getElementById('invMpFin').value = '0';
+      document.getElementById('invPpIni').value = '0';
+      document.getElementById('invPpFin').value = '0';
+      document.getElementById('invPtIni').value = '0';
+      document.getElementById('invPtFin').value = '0';
 
-      document.getElementById('lista-productos').innerHTML = '';
-      contadorProd = 0;
-      agregarProducto({
-        cod: 'LST-SOLAR-09',
+      document.getElementById('articulosContainer').innerHTML = '';
+      contadorArticulos = 0;
+
+      agregarArticulo({
+        codigo: 'LST-SOLAR-09',
         nombre: 'Dispositivos Sun-Alp',
-        unid: 850,
+        unidades: 850,
+        precioVenta: 3500.00,
         mpd: 1180.50,
         mod: 450.00,
-        sd: 180.00,
-        detMpd: 'Kit celdas y chasis Sun-Alp',
-        detMod: 'Ensamblaje y soldadura SMA',
-        detSd: 'Calibración sensores IoT'
+        serv: 180.00,
+        concMpd: 'Kit celdas monocristalinas y chasis Sun-Alp',
+        concMod: 'Ensamblaje y soldadura SMA',
+        concServ: 'Calibración sensores IoT y pruebas térmicas'
       });
 
-      calcular();
+      calcularTodo();
     }
 
-    function resetTodo() {
-      document.querySelectorAll('input').forEach(inp => {
-        inp.value = (inp.id.startsWith('inv_') || inp.id === 'danadas') ? '0' : '';
-      });
-      document.getElementById('lista-productos').innerHTML = '';
-      contadorProd = 0;
-      agregarProducto();
+    function limpiarTodo() {
+      document.getElementById('empresa').value = '';
+      document.getElementById('nit').value = '';
+      document.getElementById('orden').value = '';
+      document.getElementById('fechaInicio').value = '';
+      document.getElementById('fechaFin').value = '';
+      document.getElementById('danadas').value = '';
+      document.getElementById('detalleCif').value = '';
+      document.getElementById('montoCif').value = '';
+      document.getElementById('gastosOp').value = '';
+
+      document.getElementById('invMpIni').value = '';
+      document.getElementById('invMpFin').value = '';
+      document.getElementById('invPpIni').value = '';
+      document.getElementById('invPpFin').value = '';
+      document.getElementById('invPtIni').value = '';
+      document.getElementById('invPtFin').value = '';
+
+      document.getElementById('articulosContainer').innerHTML = '';
+      contadorArticulos = 0;
+      agregarArticulo();
       document.getElementById('resultados').style.display = 'none';
     }
 
-    function calcular() {
-      const empresa = txt('empresa');
-      const nit = txt('nit');
-      const orden = txt('orden');
-      const fInicio = txt('f_inicio');
-      const fFin = txt('f_fin');
-      const danadas = num(document.getElementById('danadas').value);
-      const detCif = txt('det_cif');
-      const totalCIF = num(document.getElementById('cif_total').value);
+    function calcularTodo() {
+      const empresa = document.getElementById('empresa').value || 'Empresa';
+      const nit = document.getElementById('nit').value || 'N/A';
+      const orden = document.getElementById('orden').value || 'N/A';
+      const fechaInicio = document.getElementById('fechaInicio').value || '';
+      const fechaFin = document.getElementById('fechaFin').value || '';
+      const danadas = parseFloat(document.getElementById('danadas').value) || 0;
+      const detalleCif = document.getElementById('detalleCif').value || 'Costos indirectos';
+      const cifTotal = parseFloat(document.getElementById('montoCif').value) || 0;
+      const gastosOp = parseFloat(document.getElementById('gastosOp').value) || 0;
 
-      const items = [...document.querySelectorAll('.prod-box')].map((box, idx) => {
-        const cod = box.querySelector('.p-cod').value.trim() || `PROD-${idx + 1}`;
-        const nombre = box.querySelector('.p-nombre').value.trim() || `Artículo ${idx + 1}`;
-        const unid = num(box.querySelector('.p-unid').value);
-        const mpdU = num(box.querySelector('.p-mpd').value);
-        const modU = num(box.querySelector('.p-mod').value);
-        const sdU = num(box.querySelector('.p-sd').value);
+      const invMpIni = parseFloat(document.getElementById('invMpIni').value) || 0;
+      const invMpFin = parseFloat(document.getElementById('invMpFin').value) || 0;
+      const invPpIni = parseFloat(document.getElementById('invPpIni').value) || 0;
+      const invPpFin = parseFloat(document.getElementById('invPpFin').value) || 0;
+      const invPtIni = parseFloat(document.getElementById('invPtIni').value) || 0;
+      const invPtFin = parseFloat(document.getElementById('invPtFin').value) || 0;
 
-        const detMpd = box.querySelector('.p-det-mpd').value.trim() || `MPD ${nombre}`;
-        const detMod = box.querySelector('.p-det-mod').value.trim() || `MOD ${nombre}`;
-        const detSd = box.querySelector('.p-det-sd').value.trim() || `Servicios ${nombre}`;
+      const boxes = document.querySelectorAll('.article-box');
+      if (boxes.length === 0) {
+        alert('Agrega al menos un artículo para calcular.');
+        return;
+      }
 
-        const comprasMPD = unid * mpdU;
-        const totalMOD = unid * modU;
-        const totalSD = unid * sdU;
-        const directoTotal = comprasMPD + totalMOD + totalSD;
+      let totalUnidades = 0;
+      let totalMpd = 0;
+      let totalMod = 0;
+      let totalServ = 0;
+      let totalVentas = 0;
+      let auxHtml = '';
+      const articulos = [];
 
-        return { cod, nombre, unid, mpdU, modU, sdU, detMpd, detMod, detSd, comprasMPD, totalMOD, totalSD, directoTotal };
-      });
+      boxes.forEach((box) => {
+        const codigo = box.querySelector('.codigo').value || 'N/A';
+        const nombre = box.querySelector('.nombre').value || 'Producto';
+        const unidades = parseFloat(box.querySelector('.unidades').value) || 0;
+        const precioVenta = parseFloat(box.querySelector('.precioVenta').value) || 0;
+        const mpd = parseFloat(box.querySelector('.mpd').value) || 0;
+        const mod = parseFloat(box.querySelector('.mod').value) || 0;
+        const serv = parseFloat(box.querySelector('.serv').value) || 0;
+        const concMpd = box.querySelector('.concMpd').value || 'Materia prima directa';
+        const concMod = box.querySelector('.concMod').value || 'Mano de obra directa';
+        const concServ = box.querySelector('.concServ').value || 'Servicios directos';
 
-      const totalUnidades = items.reduce((a, p) => a + p.unid, 0);
-      const unidTerminadas = Math.max(0, totalUnidades - danadas);
-      const totalComprasMPD = items.reduce((a, p) => a + p.comprasMPD, 0);
-      const totalMOD = items.reduce((a, p) => a + p.totalMOD, 0);
-      const totalSD = items.reduce((a, p) => a + p.totalSD, 0);
-      const totalDirectoGeneral = items.reduce((a, p) => a + p.directoTotal, 0);
+        const subMpd = unidades * mpd;
+        const subMod = unidades * mod;
+        const subServ = unidades * serv;
+        const subVentas = unidades * precioVenta;
 
-      // Cálculo Estado de Costo de Ventas
-      const invMPIni = num(document.getElementById('inv_mp_ini').value);
-      const mpDisponible = invMPIni + totalComprasMPD;
-      const invMPFin = num(document.getElementById('inv_mp_fin').value);
-      const costoMPD = mpDisponible - invMPFin;
+        totalUnidades += unidades;
+        totalMpd += subMpd;
+        totalMod += subMod;
+        totalServ += subServ;
+        totalVentas += subVentas;
 
-      const costoProdPeriodo = costoMPD + totalMOD + totalSD + totalCIF;
+        articulos.push({
+          codigo, nombre, unidades, precioVenta,
+          mpd, mod, serv,
+          subMpd, subMod, subServ, subVentas,
+          concMpd, concMod, concServ
+        });
 
-      const invPPIni = num(document.getElementById('inv_pp_ini').value);
-      const costoPP = costoProdPeriodo + invPPIni;
-      const invPPFin = num(document.getElementById('inv_pp_fin').value);
-      const costoProdTerminados = costoPP - invPPFin;
-
-      const invPTIni = num(document.getElementById('inv_pt_ini').value);
-      const prodDispVenta = costoProdTerminados + invPTIni;
-      const invPTFin = num(document.getElementById('inv_pt_fin').value);
-      const costoVentas = prodDispVenta - invPTFin;
-
-      // 1. Renderizar Cálculos Auxiliares (Izquierda del Estado)
-      let auxHTML = '';
-      items.forEach(p => {
-        auxHTML += `
-          <tr><td colspan="2" class="sub-header">${p.nombre} (${p.unid} u.)</td></tr>
-          <tr><td>${p.unid} x ${fmt(p.mpdU)}</td><td class="num">${fmt(p.comprasMPD)}</td></tr>
-          <tr><td>${p.unid} x ${fmt(p.modU)}</td><td class="num">${fmt(p.totalMOD)}</td></tr>
-          <tr><td>${p.unid} x ${fmt(p.sdU)}</td><td class="num">${fmt(p.totalSD)}</td></tr>
+        auxHtml += `
+          <table>
+            <thead>
+              <tr><th colspan="2">Cálculos Auxiliares — ${nombre.toUpperCase()} (${unidades} U.)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>${unidades} x ${fmt(mpd)} (MPD)</td><td class="num">${fmt(subMpd)}</td></tr>
+              <tr><td>${unidades} x ${fmt(mod)} (MOD)</td><td class="num">${fmt(subMod)}</td></tr>
+              <tr><td>${unidades} x ${fmt(serv)} (Serv.)</td><td class="num">${fmt(subServ)}</td></tr>
+              <tr class="row-bold"><td>${unidades} x ${fmt(precioVenta)} (Venta)</td><td class="num">${fmt(subVentas)}</td></tr>
+            </tbody>
+          </table>
         `;
       });
-      document.getElementById('tabla-auxiliar').innerHTML = auxHTML;
 
-      // 2. Renderizar Estado de Costo de Ventas (Derecha)
-      const filasEstado = [
-        ['Inventario de materia prima inicial', invMPIni],
-        ['Compras de inventario (MPD)', totalComprasMPD],
-        ['Materia prima disponible', mpDisponible],
-        ['Inventario de materia prima final', invMPFin],
-        ['Costo de materia prima directa', costoMPD, true],
-        ['Costo de mano de obra directa', totalMOD],
-        ['Costo de servicios directos', totalSD],
-        ['Costos indirectos', totalCIF],
-        ['Costo de producción del periodo', costoProdPeriodo, true],
-        ['Inv. producto en proceso inicial', invPPIni],
-        ['Costo de producto en proceso', costoPP],
-        ['Inv. producto en proceso final', invPPFin],
-        ['Costo de productos terminados', costoProdTerminados, true],
-        ['Inv. producto terminado inicial', invPTIni],
-        ['Producto disponible a la venta', prodDispVenta],
-        ['Inv. producto terminado final', invPTFin],
-        ['COSTO DE VENTA', costoVentas, true]
-      ];
-      document.getElementById('tabla-estado').innerHTML = filasEstado.map(([c, m, bold]) => `
-        <tr class="${bold ? 'total-row' : ''}"><td>${c}</td><td class="num">${fmt(m)}</td></tr>
-      `).join('');
+      const comprasMpd = totalMpd;
+      const mpDisponible = invMpIni + comprasMpd;
+      const costoMpdUsada = mpDisponible - invMpFin;
 
-      // 3. Renderizar Encabezado de Hoja de Costos (Página 3)
-      document.getElementById('hoja-empresa-nit').textContent = `${empresa} — NIT: ${nit}`;
-      const codigos = items.map(p => p.cod).join(', ');
-      const nombres = items.map(p => p.nombre).join(', ');
+      const costoProduccionPeriodo = costoMpdUsada + totalMod + totalServ + cifTotal;
+      const costoProdProceso = invPpIni + costoProduccionPeriodo;
+      const costoProdTerminados = costoProdProceso - invPpFin;
+      const prodDisponibleVenta = invPtIni + costoProdTerminados;
+      const costoVenta = prodDisponibleVenta - invPtFin;
 
-      document.getElementById('hoja-encabezado').innerHTML = `
-        <tr>
-          <th>ORDEN DE PRODUCCIÓN NO.</th><td>${orden}</td>
-          <th>NÚMERO DE UNIDADES</th><td>${totalUnidades}</td>
+      const costoUnitarioPromedio = totalUnidades > 0 ? costoVenta / totalUnidades : 0;
+
+      document.getElementById('auxiliaresContainer').innerHTML = auxHtml;
+      document.getElementById('tablaCostoVentas').innerHTML = `
+        <tr><td>Inventario de materia prima inicial</td><td class="num">${fmt(invMpIni)}</td></tr>
+        <tr><td>Compras de inventario (MPD)</td><td class="num">${fmt(comprasMpd)}</td></tr>
+        <tr><td>Materia prima disponible</td><td class="num">${fmt(mpDisponible)}</td></tr>
+        <tr><td>Inventario de materia prima final</td><td class="num">${fmt(invMpFin)}</td></tr>
+        <tr class="row-bold"><td>Costo de materia prima directa</td><td class="num">${fmt(costoMpdUsada)}</td></tr>
+        <tr><td>Costo de mano de obra directa</td><td class="num">${fmt(totalMod)}</td></tr>
+        <tr><td>Costo de servicios directos</td><td class="num">${fmt(totalServ)}</td></tr>
+        <tr><td>Costos indirectos (${detalleCif})</td><td class="num">${fmt(cifTotal)}</td></tr>
+        <tr class="row-bold"><td>Costo de producción del periodo</td><td class="num">${fmt(costoProduccionPeriodo)}</td></tr>
+        <tr><td>Inv. producto en proceso inicial</td><td class="num">${fmt(invPpIni)}</td></tr>
+        <tr><td>Costo de producto en proceso</td><td class="num">${fmt(costoProdProceso)}</td></tr>
+        <tr><td>Inv. producto en proceso final</td><td class="num">${fmt(invPpFin)}</td></tr>
+        <tr class="row-bold"><td>Costo de productos terminados</td><td class="num">${fmt(costoProdTerminados)}</td></tr>
+        <tr><td>Inv. producto terminado inicial</td><td class="num">${fmt(invPtIni)}</td></tr>
+        <tr><td>Producto disponible a la venta</td><td class="num">${fmt(prodDisponibleVenta)}</td></tr>
+        <tr><td>Inv. producto terminado final</td><td class="num">${fmt(invPtFin)}</td></tr>
+        <tr class="row-highlight"><td>COSTO DE VENTA</td><td class="num">${fmt(costoVenta)}</td></tr>
+      `;
+
+      document.getElementById('metaEmpresa').textContent = `${empresa} — NIT: ${nit}`;
+      const codigos = articulos.map(a => a.codigo).join(', ');
+      const nombres = articulos.map(a => a.nombre).join(', ');
+      const detMpd = articulos.map(a => `${a.concMpd} (${a.unidades} u.)`).join(' + ');
+      const detMod = articulos.map(a => `${a.concMod} (${a.unidades} u.)`).join(' + ');
+      const detServ = articulos.map(a => `${a.concServ} (${a.unidades} u.)`).join(' + ');
+
+      document.getElementById('hojaCostosContainer').innerHTML = `
+        <table>
+          <tbody>
+            <tr>
+              <th>ORDEN DE PRODUCCIÓN NO.</th><td>${orden}</td>
+              <th>NÚMERO DE UNIDADES</th><td>${totalUnidades}</td>
+            </tr>
+            <tr>
+              <th>CÓDIGO DE PRODUCTO</th><td>${codigos}</td>
+              <th># UNID. TERMINADAS</th><td>${totalUnidades - danadas}</td>
+            </tr>
+            <tr>
+              <th>NOMBRE DEL PRODUCTO</th><td>${nombres}</td>
+              <th># UNID. DAÑADAS Y PERDIDAS</th><td>${danadas}</td>
+            </tr>
+            <tr>
+              <th>FECHA DE INICIO</th><td>${fechaInicio}</td>
+              <th>FECHA TERMINADO</th><td>${fechaFin}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table>
+          <thead>
+            <tr>
+              <th colspan="2">Costo prod. materia prima directa</th>
+              <th colspan="2">Costo prod. mano de obra directa</th>
+              <th colspan="2">Costo prod. servicios directos</th>
+              <th colspan="2">Costo prod. indirectos (CIF)</th>
+            </tr>
+            <tr>
+              <th>DETALLE</th><th class="num">MONTO</th>
+              <th>DETALLE</th><th class="num">MONTO</th>
+              <th>DETALLE</th><th class="num">MONTO</th>
+              <th>DETALLE</th><th class="num">MONTO</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${detMpd}</td><td class="num">${fmt(totalMpd)}</td>
+              <td>${detMod}</td><td class="num">${fmt(totalMod)}</td>
+              <td>${detServ}</td><td class="num">${fmt(totalServ)}</td>
+              <td>${detalleCif}</td><td class="num">${fmt(cifTotal)}</td>
+            </tr>
+            <tr class="row-bold">
+              <td>TOTALES</td><td class="num">${fmt(totalMpd)}</td>
+              <td>TOTALES</td><td class="num">${fmt(totalMod)}</td>
+              <td>TOTALES</td><td class="num">${fmt(totalServ)}</td>
+              <td>TOTALES</td><td class="num">${fmt(cifTotal)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table>
+          <thead>
+            <tr>
+              <th>${empresa} — Costo de producción</th>
+              <th class="num">Totales (${nombres})</th>
+              <th class="num">Costo unitario</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Materia prima directa</td><td class="num">${fmt(totalMpd)}</td><td rowspan="5" class="num" style="font-size:1.25rem; font-weight:700;">${fmt(costoUnitarioPromedio)}</td></tr>
+            <tr><td>Mano de obra directa</td><td class="num">${fmt(totalMod)}</td></tr>
+            <tr><td>Servicios directos</td><td class="num">${fmt(totalServ)}</td></tr>
+            <tr><td>Indirectos de fabricación</td><td class="num">${fmt(cifTotal)}</td></tr>
+            <tr class="row-highlight"><td>COSTO TOTAL (Costo de ventas)</td><td class="num">${fmt(costoVenta)}</td></tr>
+            <tr class="row-bold"><td>Unidades</td><td class="num">${totalUnidades}</td><td></td></tr>
+          </tbody>
+        </table>
+      `;
+
+      const utilidadBruta = totalVentas - costoVenta;
+      const utilidadOperativa = utilidadBruta - gastosOp;
+
+      const precioUnitProm = totalUnidades > 0 ? totalVentas / totalUnidades : 0;
+      const utilBrutaUnit = totalUnidades > 0 ? utilidadBruta / totalUnidades : 0;
+      const gastosOpUnit = totalUnidades > 0 ? gastosOp / totalUnidades : 0;
+      const utilOpUnit = totalUnidades > 0 ? utilidadOperativa / totalUnidades : 0;
+
+      const pctCosto = totalVentas > 0 ? (costoVenta / totalVentas) * 100 : 0;
+      const pctBruta = totalVentas > 0 ? (utilidadBruta / totalVentas) * 100 : 0;
+      const pctGastos = totalVentas > 0 ? (gastosOp / totalVentas) * 100 : 0;
+      const pctNeta = totalVentas > 0 ? (utilidadOperativa / totalVentas) * 100 : 0;
+
+      document.getElementById('metaPeriodo').textContent = `Periodo: ${fechaInicio} al ${fechaFin} (${totalUnidades} unid.)`;
+      document.getElementById('tablaResultados').innerHTML = `
+        <tr class="row-bold">
+          <td>Ingresos por Ventas</td>
+          <td class="num">${fmt(precioUnitProm)}</td>
+          <td class="num">${fmt(totalVentas)}</td>
+          <td class="num">100.00%</td>
         </tr>
         <tr>
-          <th>CÓDIGO DE PRODUCTO</th><td>${codigos}</td>
-          <th># UNID. TERMINADAS</th><td>${unidTerminadas}</td>
+          <td>(-) Costo de Ventas (Producción)</td>
+          <td class="num">${fmt(costoUnitarioPromedio)}</td>
+          <td class="num">${fmt(costoVenta)}</td>
+          <td class="num">${fmtNum(pctCosto)}%</td>
+        </tr>
+        <tr class="row-bold">
+          <td>(=) UTILIDAD BRUTA</td>
+          <td class="num">${fmt(utilBrutaUnit)}</td>
+          <td class="num">${fmt(utilidadBruta)}</td>
+          <td class="num">${fmtNum(pctBruta)}%</td>
         </tr>
         <tr>
-          <th>NOMBRE DEL PRODUCTO</th><td>${nombres}</td>
-          <th># UNID. DAÑADAS Y PERDIDAS</th><td>${danadas}</td>
+          <td>(-) Gastos Operativos (Administración y Venta)</td>
+          <td class="num">${fmt(gastosOpUnit)}</td>
+          <td class="num">${fmt(gastosOp)}</td>
+          <td class="num">${fmtNum(pctGastos)}%</td>
         </tr>
-        <tr>
-          <th>FECHA DE INICIO</th><td>${fInicio}</td>
-          <th>FECHA TERMINADO</th><td>${fFin}</td>
+        <tr class="row-highlight">
+          <td>(=) UTILIDAD / PÉRDIDA DEL EJERCICIO</td>
+          <td class="num">${fmt(utilOpUnit)}</td>
+          <td class="num">${fmt(utilidadOperativa)}</td>
+          <td class="num">${fmtNum(pctNeta)}%</td>
         </tr>
       `;
 
-      // 4. Renderizar Tabla de 4 Columnas Paralelas
-      let colsHTML = items.map((p, idx) => `
-        <tr>
-          <td>${p.detMpd} (${p.unid} u.)</td><td class="num">${fmt(p.comprasMPD)}</td>
-          <td>${p.detMod} (${p.unid} u.)</td><td class="num">${fmt(p.totalMOD)}</td>
-          <td>${p.detSd} (${p.unid} u.)</td><td class="num">${fmt(p.totalSD)}</td>
-          <td>${idx === 0 ? detCif : ''}</td><td class="num">${idx === 0 ? fmt(totalCIF) : ''}</td>
-        </tr>
-      `).join('');
+      document.getElementById('notaResultados').textContent =
+        `Nota: Calculado sobre el supuesto de venta total del lote (${totalUnidades} unidades) a un precio promedio de ${fmt(precioUnitProm)} c/u.`;
 
-      colsHTML += `
-        <tr class="total-row">
-          <td>TOTALES</td><td class="num">${fmt(totalComprasMPD)}</td>
-          <td>TOTALES</td><td class="num">${fmt(totalMOD)}</td>
-          <td>TOTALES</td><td class="num">${fmt(totalSD)}</td>
-          <td>TOTALES</td><td class="num">${fmt(totalCIF)}</td>
-        </tr>
+      const costosVariablesTotales = totalMpd + totalMod + totalServ;
+      const costoVariableUnit = totalUnidades > 0 ? costosVariablesTotales / totalUnidades : 0;
+      const costosFijosTotales = cifTotal + gastosOp;
+      const margenContribucionUnit = precioUnitProm - costoVariableUnit;
+      const razonContribucion = precioUnitProm > 0 ? margenContribucionUnit / precioUnitProm : 0;
+
+      const peUnidades = margenContribucionUnit > 0 ? costosFijosTotales / margenContribucionUnit : 0;
+      const pePesos = razonContribucion > 0 ? costosFijosTotales / razonContribucion : 0;
+
+      document.getElementById('peKpis').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">PUNTO DE EQUILIBRIO (UNIDADES)</div>
+          <div class="kpi-value">${fmtNum(peUnidades)} unid.</div>
+          <div class="kpi-sub">Mínimo a vender para cubrir costos (≈ ${Math.ceil(peUnidades)} unid.)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">PUNTO DE EQUILIBRIO (PESOS)</div>
+          <div class="kpi-value">${fmt(pePesos)}</div>
+          <div class="kpi-sub">Ingresos mínimos requeridos</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">MARGEN DE CONTRIBUCIÓN UNITARIO</div>
+          <div class="kpi-value">${fmt(margenContribucionUnit)}</div>
+          <div class="kpi-sub">Razón de contribución: ${fmtNum(razonContribucion * 100)}%</div>
+        </div>
       `;
-      document.getElementById('hoja-4cols').innerHTML = colsHTML;
 
-      // 5. Renderizar Tabla Inferior de Consolidado y Costo Unitario
-      // Si hay 1 producto, muestra exactamente el formato del PDF; si hay varios, agrega columna por producto + Total
-      const prodConCif = items.map(p => {
-        const cifProp = totalDirectoGeneral > 0 ? (p.directoTotal / totalDirectoGeneral) * totalCIF : (totalCIF / items.length);
-        const totalProd = p.directoTotal + cifProp;
-        const unit = p.unid > 0 ? totalProd / p.unid : 0;
-        return { ...p, cifProp, totalProd, unit };
-      });
+      document.getElementById('tablaPuntoEquilibrio').innerHTML = `
+        <tr><td>Precio de Venta Unitario (PVu)</td><td class="num">${fmt(precioUnitProm)}</td></tr>
+        <tr><td>Costo Variable Unitario (CVu = MPD + MOD + Serv. Directos)</td><td class="num">${fmt(costoVariableUnit)}</td></tr>
+        <tr class="row-bold"><td>Margen de Contribución Unitario (MCu = PVu - CVu)</td><td class="num">${fmt(margenContribucionUnit)}</td></tr>
+        <tr><td>Costos Fijos Totales (CF = CIF + Gastos Operativos)</td><td class="num">${fmt(costosFijosTotales)}</td></tr>
+        <tr class="row-highlight"><td>Punto de Equilibrio en Unidades (CF / MCu)</td><td class="num">${fmtNum(peUnidades)} unidades</td></tr>
+        <tr class="row-highlight"><td>Punto de Equilibrio en Pesos (CF / Razón de Contribución)</td><td class="num">${fmt(pePesos)}</td></tr>
+      `;
 
-      let headHTML = `<tr><th>Empresa: ${empresa} — Costo de producción</th>`;
-      prodConCif.forEach(p => {
-        headHTML += `<th class="num">Totales ${p.nombre}</th><th class="num">Costo unitario</th>`;
-      });
-      if (prodConCif.length > 1) {
-        headHTML += `<th class="num">TOTAL GENERAL</th>`;
-      }
-      headHTML += `</tr>`;
-      document.getElementById('hoja-resumen-head').innerHTML = headHTML;
-
-      const rubros = [
-        { label: 'Materia prima directa', getVal: p => p.comprasMPD, total: totalComprasMPD },
-        { label: 'Mano de obra directa', getVal: p => p.totalMOD, total: totalMOD },
-        { label: 'Servicios directos', getVal: p => p.totalSD, total: totalSD },
-        { label: 'Indirectos de fabricación', getVal: p => p.cifProp, total: totalCIF }
-      ];
-
-      let bodyHTML = rubros.map((r, rIdx) => {
-        let row = `<tr><td>${r.label}</td>`;
-        prodConCif.forEach(p => {
-          row += `<td class="num">${fmt(r.getVal(p))}</td>`;
-          if (rIdx === 0) {
-            row += `<td rowspan="4" class="num" style="vertical-align: middle; font-weight: 700; font-size: 1rem;">${fmt(p.unit)}</td>`;
-          }
-        });
-        if (prodConCif.length > 1) {
-          row += `<td class="num">${fmt(r.total)}</td>`;
-        }
-        row += `</tr>`;
-        return row;
-      }).join('');
-
-      // Fila final COSTO TOTAL (costo de ventas totales)
-      bodyHTML += `<tr class="total-row"><td>COSTO TOTAL</td>`;
-      prodConCif.forEach(p => {
-        bodyHTML += `<td class="num">${fmt(p.totalProd)}</td><td>(costo de ventas totales)</td>`;
-      });
-      if (prodConCif.length > 1) {
-        bodyHTML += `<td class="num">${fmt(costoProdTerminados)}</td>`;
-      }
-      bodyHTML += `</tr>`;
-
-      // Fila final de Unidades
-      bodyHTML += `<tr><th>Unidades</th>`;
-      prodConCif.forEach(p => {
-        bodyHTML += `<td class="num"><strong>${p.unid}</strong></td><td></td>`;
-      });
-      if (prodConCif.length > 1) {
-        bodyHTML += `<td class="num"><strong>${totalUnidades}</strong></td>`;
-      }
-      bodyHTML += `</tr>`;
-
-      document.getElementById('hoja-resumen-body').innerHTML = bodyHTML;
       document.getElementById('resultados').style.display = 'block';
     }
 
-    // Iniciar con 1 artículo vacío listo para capturar
-    agregarProducto();
+    // Al cargar inicia con los campos en blanco y un artículo vacío listo para capturar
+    window.onload = function () {
+      agregarArticulo();
+    };
   </script>
 </body>
 </html>
